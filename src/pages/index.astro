@@ -67,7 +67,6 @@ const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).s
       <li><strong>{Math.round(audience.returningShare * 100)}%</strong><span>of them came back for another event</span></li>
       <li><strong>{audience.tenPlus}</strong><span>came to ten or more</span></li>
     </ul>
-    <p class="meta">From ticket sales, {audience.fromYear}–{audience.toYear}.</p>
   </div></section>
 
   <section class="wrap section">
@@ -155,6 +154,5 @@ const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).s
   .audience ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
   .audience strong { display: block; font: 700 clamp(2.2rem, 4vw, 3.2rem)/1 var(--font-display); color: var(--ink); }
   .audience span { display: block; margin-top: 8px; color: var(--ink-2); }
-  .audience .meta { margin: 20px 0 0; }
   @media (max-width: 700px) { .audience ul { grid-template-columns: 1fr; gap: 20px; } }
 </style>
