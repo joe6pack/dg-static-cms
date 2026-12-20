@@ -1,0 +1,52 @@
+---
+import type { ArchiveEvent } from '../lib/archive';
+import { formatDate, FORMAT_LABELS, speakerLine } from '../lib/archive';
+import Poster from './Poster.astro';
+
+interface Props { event: ArchiveEvent; showExcerpt?: boolean; headingLevel?: 'h2' | 'h3' }
+const { event: e, showExcerpt = true, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const people = e.speakers.slice(0, 3);
+---
+<article class="card">
+  <a class="media" href={e.url} tabindex="-1" aria-hidden="true">
+    <Poster event={e} variant="thumb" />
+    {e.video && <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>}
+  </a>
+  <div class="body">
+    <p class="meta">
+      {formatDate(e.date, 'short')}{e.chapter && ` · ${e.chapter}`}
+    </p>
+    <H class="title"><a href={e.url}>{e.title}</a></H>
+    {people.length > 0 && (
+      <p class="who">
+        {people.map((s, i) => <>{i > 0 && ', '}<span>{s.name}</span></>)}
+        {e.speakers.length > 3 && ` +${e.speakers.length - 3}`}
+        {people.length === 1 && speakerLine(people[0]) && <span class="role"> · {speakerLine(people[0])}</span>}
+      </p>
+    )}
+    {showExcerpt && e.excerpt && <p class="excerpt">{e.excerpt}</p>}
+    <p class="badges">
+      {e.video ? <span class="badge video">Video</span> : <span class={`badge ${e.format}`}>{FORMAT_LABELS[e.format]}</span>}
+      {e.series && <span class="badge">{e.series.name}</span>}
+    </p>
+  </div>
+</article>
+
+<style>
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .15s, transform .15s; height: 100%; }
+  .card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .media { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--line); }
+  .play { position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; background: rgba(29, 40, 48, .85); color: #fff; display: grid; place-items: center; }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .meta { margin: 0; }
+  .title { font-size: 1.2rem; margin: 0; }
+  .title a { color: var(--ink); text-decoration: none; }
+  .title a:hover { color: var(--teal-ink); }
+  .title a::after { content: ''; position: absolute; inset: 0; }
+  .card { position: relative; }
+  .who { margin: 0; font-size: .9rem; font-weight: 600; color: var(--ink-2); }
+  .role { font-weight: 400; color: var(--muted); }
+  .excerpt { margin: 0; font-size: .9rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .badges { margin: auto 0 0; padding-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+</style>

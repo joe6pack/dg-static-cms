@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Search" description="Search every Designers + Geeks talk, speaker, topic and transcript." active="search">
+  <section class="wrap narrow section">
+    <p class="eyebrow">Search the archive</p>
+    <h1>Search</h1>
+    <p class="muted">Searches talk titles, descriptions, speakers, companies, topics and the talk transcripts.</p>
+    <div id="search"></div>
+    <noscript><p>Search needs JavaScript. You can also <a href="/events">browse every event</a>.</p></noscript>
+  </section>
+</Base>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!window.PagefindUI) {
+      document.getElementById('search').innerHTML = '<p class="muted">The search index is created when the site is built (npm run build). It isn\'t available in the development server.</p>';
+      return;
+    }
+    const ui = new PagefindUI({ element: '#search', showImages: true, showSubResults: false, resetStyles: false, pageSize: 12, translations: { placeholder: 'Search talks, speakers, topics…' } });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) ui.triggerSearch(q);
+  });
+</script>
+
+<style is:global>
+  #search { --pagefind-ui-primary: var(--teal-ink); --pagefind-ui-text: var(--ink); --pagefind-ui-background: #fff; --pagefind-ui-border: var(--line-2); --pagefind-ui-tag: var(--teal-wash); --pagefind-ui-border-radius: 8px; --pagefind-ui-font: var(--font-body); margin-top: 24px; }
+  #search .pagefind-ui__result-title { font-family: var(--font-display); }
+  .narrow { max-width: 860px; }
+</style>

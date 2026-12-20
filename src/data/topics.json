@@ -1,0 +1,97 @@
+[
+  {
+    "slug": "product-ux",
+    "name": "Product Design & UX",
+    "description": "Designing the apps, services and digital experiences people use every day."
+  },
+  {
+    "slug": "process-research",
+    "name": "Process & Research",
+    "description": "How the work gets done: research, prototyping, design systems, sprints and design ops."
+  },
+  {
+    "slug": "brand-identity",
+    "name": "Brand & Identity",
+    "description": "How brands are built, named and expressed."
+  },
+  {
+    "slug": "visual-design",
+    "name": "Type, Illustration & Visual Design",
+    "description": "Typography, illustration, infographics and the craft of visual communication."
+  },
+  {
+    "slug": "writing-content",
+    "name": "Writing & Storytelling",
+    "description": "Words as design material: copy, content, naming and narrative."
+  },
+  {
+    "slug": "leadership-teams",
+    "name": "Leadership & Teams",
+    "description": "Building design teams, culture and collaboration with engineering and product."
+  },
+  {
+    "slug": "careers-creativity",
+    "name": "Careers & Creative Life",
+    "description": "Finding your calling, freelancing, side projects, failure and growth."
+  },
+  {
+    "slug": "behavior-psychology",
+    "name": "Behavior & Psychology",
+    "description": "Habits, emotion, empathy and the psychology behind products."
+  },
+  {
+    "slug": "ethics-inclusion",
+    "name": "Ethics & Inclusion",
+    "description": "Accessibility, inclusion, identity, bias and designing responsibly."
+  },
+  {
+    "slug": "hardware-iot",
+    "name": "Hardware & Connected Devices",
+    "description": "Physical products, the Internet of Things, 3D printing and wearables."
+  },
+  {
+    "slug": "vr-ar",
+    "name": "VR & AR",
+    "description": "Virtual and augmented reality, and designing beyond the screen."
+  },
+  {
+    "slug": "ai-data",
+    "name": "AI, Data & Algorithms",
+    "description": "Machine learning, data, algorithms and their design implications."
+  },
+  {
+    "slug": "cities-civic",
+    "name": "Cities & Civic Design",
+    "description": "Cities, architecture, the built environment and design for government."
+  },
+  {
+    "slug": "health-wellbeing",
+    "name": "Health & Wellbeing",
+    "description": "Healthcare, mental health and designing for wellbeing."
+  },
+  {
+    "slug": "cannabis",
+    "name": "Cannabis",
+    "description": "Design in the emerging legal cannabis industry (the High x Design series)."
+  },
+  {
+    "slug": "art-culture",
+    "name": "Art, Music & Culture",
+    "description": "Art, music, photography, film and where they meet technology."
+  },
+  {
+    "slug": "future-tech",
+    "name": "Future & Emerging Tech",
+    "description": "Forecasting, futurism and technologies on the horizon."
+  },
+  {
+    "slug": "business-startups",
+    "name": "Business & Startups",
+    "description": "Startups, growth, money and the business value of design."
+  },
+  {
+    "slug": "community",
+    "name": "Community & Socials",
+    "description": "Mixers, parties and gatherings of the Designers + Geeks community."
+  }
+]

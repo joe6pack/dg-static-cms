@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadArchive, speakerLine } from '../../lib/archive';
+
+const { speakers } = await loadArchive();
+const people = speakers
+  .filter((s) => s.events.length)
+  .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+const letterOf = (n: string) => (/[a-z]/i.test(n[0]) ? n[0].toUpperCase() : '#');
+const groups = new Map<string, typeof people>();
+for (const p of people) groups.set(letterOf(p.name), [...(groups.get(letterOf(p.name)) ?? []), p]);
+---
+<Base title="Speakers" description={`The ${people.length} designers, engineers, artists and founders who spoke at Designers + Geeks.`} active="speakers">
+  <section class="wrap page-head">
+    <p class="eyebrow">The people</p>
+    <h1>Speakers</h1>
+    <p class="lede">{people.length} designers, engineers, artists, writers and founders took the Designers + Geeks stage.</p>
+    <label class="find">
+      <span class="visually-hidden">Find a speaker or company</span>
+      <input id="find" type="search" placeholder="Find a speaker or company" autocomplete="off" />
+    </label>
+    <nav class="letters" aria-label="Jump to letter">
+      {[...groups.keys()].map((l) => <a href={`#letter-${l}`}>{l}</a>)}
+    </nav>
+  </section>
+  <section class="wrap section">
+    {[...groups].map(([letter, list]) => (
+      <div class="group" id={`letter-${letter}`}>
+        <h2 class="letter">{letter}</h2>
+        <ul class="people">
+          {list.map((s) => (
+            <li data-q={`${s.name} ${s.company ?? ''} ${s.title ?? ''}`.toLowerCase()}>
+              <a href={s.url}>
+                {s.image ? <img src={s.image} alt="" width="64" height="64" loading="lazy" /> : <span class="initials">{s.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('')}</span>}
+                <span>
+                  <strong>{s.name}</strong>
+                  {speakerLine(s) && <small>{speakerLine(s)}</small>}
+                  <small class="meta">{s.events.length > 1 ? `${s.events.length} talks` : s.events[0].year}</small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    <p id="none" class="muted" hidden>No speakers match.</p>
+  </section>
+</Base>
+
+<script>
+  const input = document.getElementById('find') as HTMLInputElement;
+  const rows = [...document.querySelectorAll<HTMLElement>('.people li')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.group')];
+  input.addEventListener('input', () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const r of rows) r.hidden = !words.every((w) => r.dataset.q!.includes(w));
+    for (const g of groups) g.hidden = !g.querySelector('li:not([hidden])');
+    document.getElementById('none')!.hidden = groups.some((g) => !g.hidden);
+  });
+</script>
+
+<style>
+  .page-head { padding-top: 48px; }
+  .find input { font: inherit; width: min(100%, 420px); padding: 11px 14px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; margin: 8px 0 16px; }
+  .letters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .letters a { font-family: var(--font-mono); font-size: .85rem; padding: 4px 8px; border-radius: 6px; text-decoration: none; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); }
+  .letters a:hover { border-color: var(--teal); }
+  .group { margin-bottom: 32px; scroll-margin-top: 90px; }
+  .group[hidden] { display: none; }
+  .letter { font-size: 1.6rem; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 24px; }
+  .people li[hidden] { display: none; }
+  .people a { display: flex; gap: 14px; align-items: center; padding: 8px; border-radius: 10px; text-decoration: none; color: var(--ink); }
+  .people a:hover { background: var(--card); }
+  .people img, .initials { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; filter: grayscale(.2); }
+  .initials { display: grid; place-items: center; background: var(--teal-wash); color: var(--teal-ink); font: 700 1.2rem var(--font-display); }
+  .people strong { display: block; }
+  .people small { display: block; color: var(--muted); font-size: .85rem; line-height: 1.35; }
+  .people small.meta { font-size: .72rem; margin-top: 2px; }
+</style>

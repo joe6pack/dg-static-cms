@@ -1,46 +1,75 @@
-# Hugo template for Netlify CMS with Netlify Identity
+# Designers + Geeks: the archive
 
-This is a small business template built with [Victor Hugo](https://github.com/netlify/victor-hugo) and [Netlify CMS](https://github.com/netlify/netlify-cms), designed and developed by [Darin Dimitroff](http://www.darindimitroff.com/), [spacefarm.digital](https://www.spacefarm.digital).
+The archive of **Designers + Geeks**, a talk series on design, technology and
+creativity held in San Francisco, New York, Boston and Chicago from 2011 to
+2019: 275 events, 130 recorded talks and 256 speakers.
 
-## Getting started
+It is a static site built with [Astro](https://astro.build), searched with
+[Pagefind](https://pagefind.app), and hosted on Netlify. There is no server or
+database.
 
-Use our deploy button to get your own copy of the repository. 
+## Run it locally
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/netlify-templates/one-click-hugo-cms&stack=cms)
+Needs Node.js 22.12 or newer (`brew install node`).
 
-This will setup everything needed for running the CMS:
-
-* A new repository in your GitHub account with the code
-* Full Continuous Deployment to Netlify's global CDN network
-* Control users and access with Netlify Identity
-* Manage content with Netlify CMS
-
-Once the initial build finishes, you can invite yourself as a user. Go to the Identity tab in your new site, click "Invite" and send yourself an invite.
-
-Now you're all set, and you can start editing content!
-
-## Local Development
-
-Clone this repository, and run `yarn` or `npm install` from the new folder to install all required dependencies.
-
-Then start the development server with `yarn start` or `npm start`.
-
-## Layouts
-
-The template is based on small, content-agnostic partials that can be mixed and matched. The pre-built pages showcase just a few of the possible combinations. Refer to the `site/layouts/partials` folder for all available partials.
-
-Use Hugo’s `dict` functionality to feed content into partials and avoid repeating yourself and creating discrepancies.
-
-## CSS
-
-The template uses a custom fork of Tachyons and PostCSS with cssnext and cssnano. To customize the template for your brand, refer to `src/css/imports/_variables.css` where most of the important global variables like colors and spacing are stored.
-
-## SVG
-
-All SVG icons stored in `site/static/img/icons` are automatically optimized with SVGO (gulp-svgmin) and concatenated into a single SVG sprite stored as a a partial called `svg.html`. Make sure you use consistent icons in terms of viewport and art direction for optimal results. Refer to an SVG via the `<use>` tag like so:
-
+```bash
+npm install
+npm run dev        # live-reloading preview at http://localhost:4321 (no search)
+npm run build      # full build into dist/, including the search index
+npm run preview    # serve the built site, with search
 ```
-<svg width="16px" height="16px" class="db">
-  <use xlink:href="#SVG-ID"></use>
-</svg>
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Events (one file each) | `src/content/events/*.md` |
+| Speakers | `src/content/speakers/*.md` |
+| Organizers (About page) | `src/content/organizers/*.md` |
+| Talk transcripts | `src/content/transcripts/*.md` |
+| **Topic list** (names, descriptions) | `src/data/topics.json` |
+| **Topics and series for each event** | `src/data/event-tags.json` |
+| Featured talks on the home page | `src/data/featured.json` |
+| Images | `public/images/` |
+| Old-URL redirects | `public/_redirects` |
+| Page templates | `src/pages/` |
+| Shared logic (formats, related talks) | `src/lib/archive.ts` |
+
+Each event file has front matter (title, date, city, speakers, video) followed
+by its description in Markdown. Edit them in any text editor or directly on
+GitHub; Netlify rebuilds the site on every push.
+
+### Tags
+
+Every event has one or more **topics** and optionally a **series**, set in
+`src/data/event-tags.json`:
+
+```json
+"house-caviar": { "topics": ["cannabis", "brand-identity"], "series": "High x Design" }
 ```
+
+To add a topic, add it to `src/data/topics.json`, then use its `slug` in
+`event-tags.json`. Topic and series pages are generated automatically.
+
+### Formats
+
+Each event is shown as a **Talk**, an **Evening** or a **Social**. This is
+worked out automatically: events tagged `community` are socials; an unrecorded
+event on the same day and in the same city as recorded talks (or with several
+speakers) is an evening, and those talks link to it.
+
+## Where the content came from
+
+The content was exported from the original Django site's database (last
+backup July 2019) with the `export_archive` command in the private `dg`
+repository. Tags live here, not in that export, so re-running it never
+overwrites tag edits.
+
+## Deploying on Netlify
+
+1. In Netlify, **Add new site → Import an existing project** and choose this
+   repository. Build settings come from `netlify.toml`.
+2. Under **Forms**, enable form detection. The "stay in touch" form appears as
+   **interest**; submissions are listed there and can be exported as CSV.
+3. When ready, add `designersandgeeks.com` under **Domain management** and update
+   the DNS as Netlify instructs.

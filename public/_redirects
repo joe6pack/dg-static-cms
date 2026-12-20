@@ -1,0 +1,11 @@
+# Pages from the old Django site that no longer exist.
+/find-a-job                 /                      301
+/terms-of-use               /privacy               301
+/privacy-policy             /privacy               301
+/subscribe/*                /#stay-in-touch        301
+/newsletters                /                      301
+/newsletters/*              /                      301
+/sitemap.xml                /sitemap-index.xml     301
+
+# An event that was renamed on the old site.
+/events/ethics-and-emojis   /events/subversion-of-cute-and-designing-responsible-tech   301

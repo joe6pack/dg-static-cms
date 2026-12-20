@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import { loadArchive, speakerLine, type Speaker } from '../../lib/archive';
+
+export async function getStaticPaths() {
+  const { speakers } = await loadArchive();
+  return speakers.filter((s) => s.events.length).map((speaker) => ({ params: { slug: speaker.id }, props: { speaker } }));
+}
+interface Props { speaker: Speaker }
+const { speaker: s } = Astro.props;
+const { Content } = await render(s.entry);
+const d = s.entry.data;
+const links = [
+  d.website && { href: d.website, label: 'Website' },
+  d.companyUrl && { href: d.companyUrl, label: d.company ?? 'Company' },
+  d.twitter && { href: d.twitter, label: 'Twitter / X' },
+  d.instagram && { href: d.instagram, label: 'Instagram' },
+].filter(Boolean) as { href: string; label: string }[];
+const events = [...s.events].sort((a, b) => b.date.getTime() - a.date.getTime());
+---
+<Base title={s.name} description={`${s.name}${speakerLine(s) ? `, ${speakerLine(s)},` : ''} at Designers + Geeks.`} image={s.image} active="speakers" indexed>
+  <article class="wrap person">
+    <nav class="meta crumbs" data-pagefind-ignore><a href="/speakers">Speakers</a></nav>
+    <header>
+      {s.image && <img src={s.image} alt={`Portrait of ${s.name}`} width="160" height="160" data-pagefind-meta="image[src]" />}
+      <div>
+        <p class="eyebrow">Speaker</p>
+        <h1 data-pagefind-meta="title">{s.name}</h1>
+        {speakerLine(s) && <p class="lede">{speakerLine(s)}</p>}
+        {links.length > 0 && <p class="pills" data-pagefind-ignore>{links.map((l) => <a class="pill" href={l.href} rel="noopener">{l.label} ↗</a>)}</p>}
+      </div>
+    </header>
+    <div class="prose bio"><Content /></div>
+    <section class="talks" data-pagefind-ignore>
+      <h2>{events.length > 1 ? `${events.length} appearances` : 'At Designers + Geeks'}</h2>
+      <div class="grid cards">{events.map((e) => <EventCard event={e} />)}</div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .person { padding-top: 24px; padding-bottom: 64px; }
+  .crumbs { margin-bottom: 24px; }
+  .crumbs a { color: var(--muted); }
+  header { display: flex; gap: 32px; align-items: center; margin-bottom: 24px; }
+  header img { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; flex: none; }
+  header h1 { margin-bottom: 4px; }
+  .bio { max-width: 760px; }
+  .talks { margin-top: 40px; }
+  @media (max-width: 640px) { header { flex-direction: column; align-items: flex-start; gap: 16px; } header img { width: 112px; height: 112px; } }
+</style>

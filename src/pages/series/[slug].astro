@@ -1,0 +1,45 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import { loadArchive, seriesList, formatDate } from '../../lib/archive';
+
+export async function getStaticPaths() {
+  const { events } = await loadArchive();
+  return seriesList(events).map((s) => ({ params: { slug: s.slug }, props: { series: s } }));
+}
+const { series } = Astro.props;
+const list = [...series.events].sort((a, b) => a.date.getTime() - b.date.getTime());
+const evenings = list.filter((e) => e.format === 'evening');
+const talks = list.filter((e) => e.format !== 'evening');
+const cities = [...new Set(list.map((e) => e.chapter).filter(Boolean))];
+const first = list[0].date, last = list[list.length - 1].date;
+---
+<Base title={series.name} description={`${series.name}: a Designers + Geeks series. ${list.length} events.`} active="topics" indexed>
+  <section class="wrap page-head">
+    <nav class="meta crumbs" data-pagefind-ignore><a href="/topics#series">Series</a></nav>
+    <p class="eyebrow">Series</p>
+    <h1 data-pagefind-meta="title">{series.name}</h1>
+    <p class="meta">
+      {first.getUTCFullYear() === last.getUTCFullYear() ? formatDate(first, 'month') : `${formatDate(first, 'month')} – ${formatDate(last, 'month')}`}
+      {cities.length > 0 && ` · ${cities.join(', ')}`} · {list.length} events
+    </p>
+  </section>
+  {evenings.length > 0 && (
+    <section class="wrap section" data-pagefind-ignore>
+      <h2>{evenings.length > 1 ? 'The evenings' : 'The evening'}</h2>
+      <div class="grid cards">{evenings.map((e) => <EventCard event={e} />)}</div>
+    </section>
+  )}
+  {talks.length > 0 && (
+    <section class="wrap section" data-pagefind-ignore>
+      <h2>Talks</h2>
+      <div class="grid cards">{talks.map((e) => <EventCard event={e} />)}</div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .page-head { padding-top: 24px; }
+  .crumbs { margin-bottom: 24px; }
+  .crumbs a { color: var(--muted); }
+</style>

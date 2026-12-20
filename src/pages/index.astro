@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import EventCard from '../components/EventCard.astro';
+import { loadArchive, topics, seriesList, stats } from '../lib/archive';
+import featuredIds from '../data/featured.json';
+
+const { events, speakers } = await loadArchive();
+const s = stats(events, speakers);
+const featured = featuredIds.map((id) => events.find((e) => e.id === id)).filter(Boolean) as typeof events;
+const topicCounts = topics
+  .filter((t) => t.slug !== 'community')
+  .map((t) => ({ ...t, count: events.filter((e) => e.topics.some((x) => x.slug === t.slug)).length }))
+  .sort((a, b) => b.count - a.count);
+const series = seriesList(events).slice(0, 8);
+const years = [...new Set(events.map((e) => e.year))].sort();
+const perYear = years.map((y) => ({ y, n: events.filter((e) => e.year === y).length }));
+const max = Math.max(...perYear.map((p) => p.n));
+const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).slice(0, 14);
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">The archive · {s.firstYear}–{s.lastYear}</p>
+        <h1>Seven years of talks on design, technology and the people who make them.</h1>
+        <p class="lede">Designers + Geeks brought designers, engineers, artists and founders on stage in San Francisco, New York, Boston and Chicago. The series has ended, but the ideas are worth keeping: here is every event.</p>
+        <form class="search" action="/search" method="get" role="search">
+          <label class="visually-hidden" for="hero-q">Search talks, speakers and topics</label>
+          <input id="hero-q" name="q" type="search" placeholder="Search talks, speakers, companies…" />
+          <button class="button" type="submit">Search</button>
+        </form>
+        <p class="ctas"><a href="/events?format=video">Watch the recorded talks →</a><a href="/timeline">Explore the timeline →</a></p>
+      </div>
+      <ul class="faces" aria-hidden="true">
+        {faces.map((p) => <li><img src={p.image} alt="" width="120" height="120" loading="eager" /></li>)}
+      </ul>
+    </div>
+    <div class="wrap">
+      <dl class="stats">
+        <div><dt>Events</dt><dd>{s.events}</dd></div>
+        <div><dt>Recorded talks</dt><dd>{s.talks}</dd></div>
+        <div><dt>Speakers</dt><dd>{s.speakers}</dd></div>
+        <div><dt>Cities</dt><dd>{s.chapters}</dd></div>
+        <div><dt>Years</dt><dd>{s.lastYear - s.firstYear + 1}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap section about" id="about-the-series">
+    <div>
+      <p class="eyebrow">About the series</p>
+      <h2>A room full of people who make things.</h2>
+    </div>
+    <div class="prose">
+      <span class="placeholder-note">Placeholder copy: replace with your own words</span>
+      <p>Designers + Geeks started in San Francisco in 2011 with a simple idea: put the people who design products and the people who build them in the same room, and give them something worth talking about. Each month a few speakers shared their work, and everyone stayed for the conversation afterward.</p>
+      <p>Over the next eight years it grew into a community across four cities, with hundreds of speakers from studios, startups, agencies, museums and city halls.</p>
+      <p><a href="/about">Read the history →</a></p>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Start watching</h2><a href="/events?format=video">All {s.talks} recorded talks →</a></div>
+    <div class="grid cards featured">{featured.map((e) => <EventCard event={e} />)}</div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Browse by topic</h2><a href="/topics">All topics →</a></div>
+    <ul class="topic-grid">
+      {topicCounts.map((t) => (
+        <li><a href={`/topics/${t.slug}`}><strong>{t.name}</strong><span class="meta">{t.count}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap section">
+    <a class="timeline-teaser" href="/timeline">
+      <div>
+        <p class="eyebrow">Timeline</p>
+        <h2>How it grew, year by year</h2>
+        <p>See every event across the cities, the series that defined each year, and the milestones along the way.</p>
+        <span class="go">Open the timeline →</span>
+      </div>
+      <div class="spark" aria-hidden="true">
+        {perYear.map((p) => (
+          <div class="col"><span class="b" style={`height:${(p.n / max) * 100}%`}></span><span class="meta">{String(p.y).slice(2)}</span></div>
+        ))}
+      </div>
+    </a>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Series</h2><a href="/topics#series">All series →</a></div>
+    <ul class="series-list">
+      {series.map((x) => <li><a class="pill" href={`/series/${x.slug}`}>{x.name} <span class="count">{x.events.length}</span></a></li>)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .hero { background: var(--ink); color: #fff; padding: 64px 0 0; overflow: hidden; }
+  .hero-inner { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; }
+  .hero .eyebrow { color: var(--teal); }
+  .hero h1 { color: #fff; font-size: clamp(2.2rem, 4.6vw, 3.8rem); }
+  .hero .lede { color: #c9d2d6; }
+  .search { display: flex; gap: 8px; margin: 28px 0 16px; max-width: 560px; }
+  .search input { flex: 1; font: inherit; padding: 13px 16px; border-radius: 8px; border: 0; }
+  .search .button { background: var(--teal); color: var(--ink); }
+  .search .button:hover { background: #fff; color: var(--ink); }
+  .ctas { display: flex; gap: 24px; flex-wrap: wrap; }
+  .ctas a { color: #fff; font-weight: 600; text-decoration: none; }
+  .ctas a:hover { color: var(--teal); }
+  .faces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; transform: rotate(-6deg); }
+  .faces li:nth-child(even) { transform: translateY(24px); }
+  .faces img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; filter: grayscale(1) contrast(1.05); opacity: .9; transition: filter .3s; }
+  .faces img:hover { filter: none; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); margin: 56px 0 0; border-top: 1px solid rgba(255, 255, 255, .15); }
+  .stats div { padding: 20px 0 28px; }
+  .stats dt { font: .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: #9fb0b8; }
+  .stats dd { margin: 4px 0 0; font: 700 2.4rem var(--font-display); color: var(--teal); }
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .faces { display: none; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+  }
+  .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; padding-top: 72px; }
+  @media (max-width: 800px) { .about { grid-template-columns: 1fr; gap: 8px; } }
+  .topic-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .topic-grid a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); }
+  .topic-grid a:hover { border-color: var(--teal); background: var(--teal-wash); }
+  .timeline-teaser { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: end; padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; text-decoration: none; color: var(--ink); }
+  .timeline-teaser:hover { box-shadow: var(--shadow); }
+  .timeline-teaser p { color: var(--ink-2); }
+  .go { font-weight: 600; color: var(--teal-ink); }
+  .spark { display: flex; gap: 10px; height: 160px; align-items: flex-end; }
+  .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+  .b { width: 100%; background: var(--teal); border-radius: 4px 4px 0 0; }
+  @media (max-width: 800px) { .timeline-teaser { grid-template-columns: 1fr; } }
+  .featured { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .featured { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } }
+  .series-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+</style>

@@ -1,0 +1,128 @@
+---
+import '../styles/global.css';
+import Newsletter from '../components/Newsletter.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  active?: 'talks' | 'speakers' | 'topics' | 'timeline' | 'about' | 'search';
+  hideNewsletter?: boolean;
+  /** Include this page in search results (talks, speakers, topics). */
+  indexed?: boolean;
+}
+const { title, description, image, active, hideNewsletter = false, indexed = false } = Astro.props;
+const siteName = 'Designers + Geeks';
+const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · An archive of talks on design & technology, 2012–2019`;
+const desc = description ?? 'The complete archive of Designers + Geeks, a talk series on design, technology and creativity held in San Francisco, New York, Boston and Chicago from 2012 to 2019.';
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
+const ogImage = new URL(image ?? '/brand/DG3_Both_1400x480.png', Astro.site);
+const nav = [
+  { key: 'talks', href: '/events', label: 'Talks' },
+  { key: 'speakers', href: '/speakers', label: 'Speakers' },
+  { key: 'topics', href: '/topics', label: 'Topics' },
+  { key: 'timeline', href: '/timeline', label: 'Timeline' },
+  { key: 'about', href: '/about', label: 'About' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/brand/favicon.ico" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={title ?? siteName} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="Designers + Geeks archive home">
+          <img src="/brand/DG_Glasses_136x60.png" alt="" width="46" height="20" />
+          <span class="wordmark">Designers + Geeks</span>
+          <span class="tag">Archive</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="search-link" href="/search" aria-label="Search the archive" aria-current={active === 'search' ? 'page' : undefined}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Search</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main" data-pagefind-body={indexed ? '' : undefined}>
+      <slot />
+    </main>
+
+    {!hideNewsletter && <Newsletter />}
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div>
+          <img src="/brand/DG3_Glasses_White_130x56.png" alt="" width="64" height="28" />
+          <p>Designers + Geeks brought designers, engineers and the curious together for talks and conversation from 2012 to 2019. This archive keeps those talks available.</p>
+        </div>
+        <ul>
+          <li><a href="/events">All talks & events</a></li>
+          <li><a href="/speakers">Speakers</a></li>
+          <li><a href="/topics">Topics & series</a></li>
+          <li><a href="/timeline">Timeline</a></li>
+        </ul>
+        <ul>
+          <li><a href="/about">About the series</a></li>
+          <li><a href="/code-of-conduct">Code of conduct</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+          <li><a href="https://www.youtube.com/user/DesignersGeeks">YouTube channel</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 6px; z-index: 100; }
+  .skip:focus { left: 8px; }
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgba(250, 248, 244, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 24px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .wordmark { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: .01em; text-transform: uppercase; white-space: nowrap; }
+  .tag { font-family: var(--font-mono); font-size: .65rem; text-transform: uppercase; letter-spacing: .1em; padding: 2px 6px; border-radius: 4px; background: var(--teal); color: var(--ink); font-weight: 700; }
+  nav { margin-left: auto; }
+  nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+  nav a, .search-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; color: var(--ink-2); text-decoration: none; font-weight: 500; font-size: .95rem; }
+  nav a:hover, .search-link:hover { background: var(--card); color: var(--ink); }
+  nav a[aria-current='page'], .search-link[aria-current='page'] { color: var(--ink); background: var(--teal-wash); }
+  .search-link { border: 1px solid var(--line-2); }
+  @media (max-width: 860px) {
+    .bar { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 6px; gap: 8px 16px; }
+    nav { order: 3; width: 100%; margin: 0 -12px; overflow-x: auto; }
+    .search-link { margin-left: auto; }
+    .search-link span { display: none; }
+    .wordmark { font-size: 1.05rem; }
+  }
+  @media (max-width: 440px) {
+    .tag { display: none; }
+  }
+  .site-footer { background: var(--ink); color: #c9d2d6; padding: 48px 0 64px; }
+  .foot { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+  .foot p { max-width: 34em; margin-top: 16px; font-size: .95rem; }
+  .foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .foot a { color: #fff; text-decoration: none; }
+  .foot a:hover { color: var(--teal); }
+  @media (max-width: 720px) { .foot { grid-template-columns: 1fr 1fr; } .foot > div { grid-column: 1 / -1; } }
+</style>

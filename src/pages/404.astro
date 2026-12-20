@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" hideNewsletter>
+  <section class="wrap narrow section">
+    <p class="eyebrow">404</p>
+    <h1>That page isn't in the archive.</h1>
+    <p class="lede">It may have moved when the site became an archive. Try searching, or browse all the talks.</p>
+    <p class="actions"><a class="button" href="/search">Search</a> <a class="button secondary" href="/events">Browse talks</a></p>
+  </section>
+</Base>
+<style>.actions { display: flex; gap: 12px; }</style>

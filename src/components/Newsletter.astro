@@ -1,0 +1,57 @@
+---
+/**
+ * "Stay in touch" sign-up, collected by Netlify Forms (no third-party mail service).
+ * Submissions appear in the Netlify dashboard under Forms → "interest".
+ * Netlify finds this form in the built HTML because of data-netlify="true".
+ */
+const cities = ['San Francisco', 'New York', 'Boston', 'Chicago', 'Los Angeles', 'Austin', 'Somewhere else'];
+---
+<section class="newsletter" id="stay-in-touch" aria-labelledby="newsletter-title" data-pagefind-ignore>
+  <div class="wrap inner">
+    <div class="copy">
+      <p class="eyebrow">Stay in touch</p>
+      <h2 id="newsletter-title">If Designers + Geeks ever returns, be the first to know.</h2>
+      <p>The series is on hiatus. Leave your email and we'll only write if something new happens: no newsletters, no spam.</p>
+    </div>
+    <form name="interest" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company-website">
+      <input type="hidden" name="form-name" value="interest" />
+      <p class="visually-hidden"><label>Leave this empty <input name="company-website" tabindex="-1" autocomplete="off" /></label></p>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+      </label>
+      <label class="field">
+        <span>Closest city</span>
+        <select name="city">
+          <option value="">Choose one (optional)</option>
+          {cities.map((c) => <option>{c}</option>)}
+        </select>
+      </label>
+      <fieldset>
+        <legend>I'd be interested in… <span class="muted">(optional)</span></legend>
+        <label><input type="checkbox" name="interest" value="attend" /> Attending</label>
+        <label><input type="checkbox" name="interest" value="speak" /> Speaking</label>
+        <label><input type="checkbox" name="interest" value="organize" /> Organizing</label>
+        <label><input type="checkbox" name="interest" value="host" /> Hosting or sponsoring</label>
+      </fieldset>
+      <button class="button" type="submit">Keep me posted</button>
+      <p class="fine">We'll use your email only for news about Designers + Geeks. <a href="/privacy">Privacy</a></p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .newsletter { background: var(--teal); color: var(--ink); padding: 56px 0; }
+  .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .copy h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+  .copy p:last-child { font-size: 1.05rem; max-width: 30em; }
+  .eyebrow { color: var(--ink); opacity: .7; }
+  form { background: var(--card); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); display: grid; gap: 14px; }
+  .field { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+  input[type='email'], select { font: inherit; font-weight: 400; padding: 11px 12px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; color: var(--ink); }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .92rem; }
+  legend { font-weight: 600; font-size: .9rem; margin-bottom: 6px; padding: 0; }
+  fieldset label { display: inline-flex; align-items: center; gap: 6px; }
+  .fine { font-size: .8rem; color: var(--muted); margin: 0; }
+  @media (max-width: 800px) { .inner { grid-template-columns: 1fr; gap: 24px; } }
+</style>

@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadArchive, topics, seriesList, formatDate } from '../../lib/archive';
+
+const { events } = await loadArchive();
+const withCounts = topics
+  .map((t) => {
+    const list = events.filter((e) => e.topics.some((x) => x.slug === t.slug));
+    return { ...t, count: list.length, videos: list.filter((e) => e.video).length, sample: list.filter((e) => e.thumbnail).slice(0, 3) };
+  })
+  .sort((a, b) => (a.slug === 'community' ? 1 : b.slug === 'community' ? -1 : b.count - a.count));
+const series = seriesList(events);
+---
+<Base title="Topics & series" description="Browse Designers + Geeks talks by topic, from product design and brand to ethics, hardware and the future of technology." active="topics">
+  <section class="wrap page-head">
+    <p class="eyebrow">Browse by subject</p>
+    <h1>Topics & series</h1>
+    <p class="lede">Every event is tagged with one or more topics. Many also belonged to a named series: a theme the community explored over one or more evenings.</p>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="visually-hidden">Topics</h2>
+    <ul class="topics">
+      {withCounts.map((t) => (
+        <li>
+          <a href={`/topics/${t.slug}`}>
+            <div class="thumbs" aria-hidden="true">{t.sample.map((e) => <img src={e.thumbnail} alt="" loading="lazy" width="640" height="360" />)}</div>
+            <div class="txt">
+              <h3>{t.name}</h3>
+              <p>{t.description}</p>
+              <p class="meta">{t.count} events{t.videos ? ` · ${t.videos} videos` : ''}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap section" id="series">
+    <div class="section-head"><h2>Series</h2></div>
+    <ul class="series">
+      {series.map((s) => {
+        const sorted = [...s.events].sort((a, b) => a.date.getTime() - b.date.getTime());
+        const first = sorted[0].date, last = sorted[sorted.length - 1].date;
+        return (
+          <li>
+            <a href={`/series/${s.slug}`}>
+              <strong>{s.name}</strong>
+              <span class="meta">{s.events.length} events · {first.getUTCFullYear() === last.getUTCFullYear() ? formatDate(first, 'month') : `${first.getUTCFullYear()}–${last.getUTCFullYear()}`}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .page-head { padding-top: 48px; }
+  .topics { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .topics a { display: flex; flex-direction: column; height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; text-decoration: none; color: var(--ink); transition: box-shadow .15s, transform .15s; }
+  .topics a:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .thumbs { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; height: 140px; gap: 2px; background: var(--teal-wash); }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .thumbs img:first-child { grid-row: 1 / 3; }
+  .txt { padding: 16px; }
+  .txt h3 { margin-bottom: 6px; }
+  .txt p { font-size: .92rem; color: var(--ink-2); margin-bottom: 8px; }
+  .txt .meta { margin: 0; color: var(--muted); }
+  .series { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .series a { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-decoration: none; color: var(--ink); }
+  .series a:hover { border-color: var(--teal); }
+  .series strong { font-family: var(--font-display); font-size: 1.15rem; }
+</style>

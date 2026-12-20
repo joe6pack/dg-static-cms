@@ -1,0 +1,157 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import Poster from '../../components/Poster.astro';
+import EventCard from '../../components/EventCard.astro';
+import { loadArchive, formatDate, relatedEvents, speakerLine, FORMAT_LABELS, type ArchiveEvent } from '../../lib/archive';
+
+export async function getStaticPaths() {
+  const { events } = await loadArchive();
+  return events.map((event) => ({ params: { slug: event.id }, props: { event } }));
+}
+
+interface Props { event: ArchiveEvent }
+const { event: e } = Astro.props;
+const { events } = await loadArchive();
+const { Content } = await render(e.entry);
+const transcript = e.hasTranscript ? await getEntry('transcripts', e.id) : undefined;
+const Transcript = transcript ? (await render(transcript)).Content : undefined;
+const related = relatedEvents(e, events);
+const siblings = e.evening ? e.evening.talks.filter((t) => t !== e) : [];
+const seriesEvents = e.series ? events.filter((o) => o.series?.slug === e.series!.slug && o !== e && !siblings.includes(o) && o !== e.evening) : [];
+const speakerNames = e.speakers.map((s) => s.name).join(', ');
+const time = e.date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+---
+<Base title={e.title} description={e.excerpt || `${e.title}${speakerNames ? ` with ${speakerNames}` : ''}, Designers + Geeks ${e.year}.`} image={e.image} active="talks" indexed>
+  <article class="wrap event">
+    <nav class="crumbs meta" aria-label="Breadcrumb" data-pagefind-ignore>
+      <a href="/events">Talks & events</a> / <a href={`/events?year=${e.year}`}>{e.year}</a>
+      {e.chapter && <> / <a href={`/events?chapter=${encodeURIComponent(e.chapter)}`}>{e.chapter}</a></>}
+    </nav>
+
+    <header class="head">
+      <p class="badges" data-pagefind-ignore>
+        <span class={`badge ${e.format}`}>{FORMAT_LABELS[e.format]}</span>
+        {e.series && <a class="badge" href={`/series/${e.series.slug}`}>{e.series.name}</a>}
+      </p>
+      <h1 data-pagefind-meta="title">{e.title}</h1>
+      {e.speakers.length > 0 && <p class="lede">{e.speakers.map((s, i) => <>{i > 0 && (i === e.speakers.length - 1 ? ' and ' : ', ')}<a href={s.url}>{s.name}</a></>)}</p>}
+      <p class="meta when" data-pagefind-ignore>
+        <span data-pagefind-filter="year">{formatDate(e.date)}</span> · {time}
+        {e.chapter && <> · <span data-pagefind-filter="city">{e.chapter}</span></>}
+        {e.venue && <> · {e.venue}</>}
+      </p>
+    </header>
+
+    <div class="layout">
+      <div class="main">
+        {e.video ? <VideoPlayer event={e} /> : (e.image && <div class="still"><Poster event={e} variant="full" eager /></div>)}
+        {e.image && <img src={e.thumbnail ?? e.image} alt="" data-pagefind-meta="image[src]" hidden />}
+
+        <div class="prose description"><Content /></div>
+
+        {e.evening && (
+          <aside class="callout" data-pagefind-ignore>
+            <p class="eyebrow">Part of an evening</p>
+            <p>This talk was recorded at <a href={e.evening.url}>{e.evening.title}</a>, {formatDate(e.evening.date)}{e.evening.chapter && ` in ${e.evening.chapter}`}.</p>
+          </aside>
+        )}
+
+        {Transcript && (
+          <details class="transcript">
+            <summary><span>Read the transcript</span></summary>
+            <div class="prose"><Transcript /></div>
+          </details>
+        )}
+      </div>
+
+      <aside class="side" data-pagefind-ignore>
+        {e.speakers.length > 0 && (
+          <section>
+            <h2 class="eyebrow">{e.speakers.length > 1 ? 'Speakers' : 'Speaker'}</h2>
+            <ul class="people">
+              {e.speakers.map((s) => (
+                <li>
+                  <a href={s.url}>
+                    {s.image ? <img src={s.image} alt="" width="56" height="56" loading="lazy" /> : <span class="initials">{s.name.split(' ').map((p) => p[0]).slice(0, 2).join('')}</span>}
+                    <span><strong>{s.name}</strong>{speakerLine(s) && <small>{speakerLine(s)}</small>}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {e.topics.length > 0 && (
+          <section>
+            <h2 class="eyebrow">Topics</h2>
+            <p class="pills">{e.topics.map((t) => <a class="pill" href={`/topics/${t.slug}`} data-pagefind-filter="topic">{t.name}</a>)}</p>
+          </section>
+        )}
+        {(e.venue || e.address) && (
+          <section>
+            <h2 class="eyebrow">Where</h2>
+            <p>{e.venue}<br /><span class="muted">{e.address}</span></p>
+          </section>
+        )}
+      </aside>
+    </div>
+
+    {e.talks.length > 0 && (
+      <section class="more" data-pagefind-ignore>
+        <h2>Talks from this evening</h2>
+        <div class="grid cards">{e.talks.map((t) => <EventCard event={t} />)}</div>
+      </section>
+    )}
+    {siblings.length > 0 && (
+      <section class="more" data-pagefind-ignore>
+        <h2>Also that evening</h2>
+        <div class="grid cards">{siblings.map((t) => <EventCard event={t} />)}</div>
+      </section>
+    )}
+    {seriesEvents.length > 0 && (
+      <section class="more" data-pagefind-ignore>
+        <div class="section-head"><h2>More from {e.series!.name}</h2><a href={`/series/${e.series!.slug}`}>The whole series →</a></div>
+        <div class="grid cards">{seriesEvents.slice(0, 4).map((t) => <EventCard event={t} showExcerpt={false} />)}</div>
+      </section>
+    )}
+    {related.length > 0 && (
+      <section class="more" data-pagefind-ignore>
+        <h2>Related talks</h2>
+        <div class="grid cards">{related.map((t) => <EventCard event={t} showExcerpt={false} />)}</div>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .event { padding-top: 24px; padding-bottom: 64px; }
+  .crumbs { margin: 0 0 24px; }
+  .crumbs a { color: var(--muted); }
+  .head { max-width: 900px; margin-bottom: 28px; }
+  .head h1 { margin: 10px 0 12px; }
+  .head .lede { margin-bottom: 8px; font-weight: 500; }
+  .head .lede a { color: var(--ink); text-decoration-color: var(--teal); }
+  .badges { display: flex; gap: 8px; margin: 0; flex-wrap: wrap; }
+  .badges a.badge { text-decoration: none; }
+  .when { margin: 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; }
+  .still { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; }
+  .description { margin-top: 28px; }
+  .callout { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--evening); border-radius: var(--radius); padding: 16px 20px; margin: 24px 0; }
+  .callout p:last-child { margin: 0; }
+  .transcript { margin-top: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+  .transcript summary { cursor: pointer; padding: 16px 20px; font-weight: 600; }
+  .transcript .prose { padding: 0 20px 20px; max-height: 70vh; overflow: auto; }
+  .side section { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .side h2 { margin-bottom: 12px; }
+  .people { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .people a { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); }
+  .people img, .initials { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+  .initials { display: grid; place-items: center; background: var(--teal-wash); font-family: var(--font-display); font-weight: 700; color: var(--teal-ink); }
+  .people strong { display: block; }
+  .people small { display: block; color: var(--muted); font-size: .85rem; line-height: 1.35; }
+  .people a:hover strong { color: var(--teal-ink); }
+  .more { margin-top: 56px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; gap: 24px; } }
+</style>

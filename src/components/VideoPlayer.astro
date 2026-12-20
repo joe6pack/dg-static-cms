@@ -1,0 +1,49 @@
+---
+/**
+ * Click-to-play video. Shows the event's own image until clicked, so pages load
+ * fast and nothing is fetched from YouTube or Vimeo until a visitor asks for it.
+ */
+import type { ArchiveEvent } from '../lib/archive';
+import Poster from './Poster.astro';
+
+interface Props { event: ArchiveEvent }
+const { event: e } = Astro.props;
+const v = e.video!;
+const embed = v.provider === 'youtube'
+  ? `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0`
+  : `https://player.vimeo.com/video/${v.id}?autoplay=1&dnt=1`;
+const external = v.provider === 'youtube' ? `https://www.youtube.com/watch?v=${v.id}` : `https://vimeo.com/${v.id}`;
+---
+<div class="player" data-embed={embed} data-title={e.title} data-pagefind-ignore>
+  <Poster event={e} variant="full" eager />
+  <button type="button" class="play" aria-label={`Play video: ${e.title}`}>
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+    <span>Play talk</span>
+  </button>
+</div>
+<p class="source meta" data-pagefind-ignore>
+  Video hosted on {v.provider === 'youtube' ? 'YouTube' : 'Vimeo'} · <a href={external} rel="noopener">Watch there</a>
+</p>
+
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>('.player')) {
+    el.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = el.dataset.embed!;
+      iframe.title = el.dataset.title ?? 'Video';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      el.replaceChildren(iframe);
+      el.classList.add('playing');
+    });
+  }
+</script>
+
+<style>
+  .player { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--ink); box-shadow: var(--shadow); }
+  .player :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .play { position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px 14px 18px; border: 0; border-radius: 999px; background: rgba(29, 40, 48, .88); color: #fff; font: 600 1.05rem var(--font-body); cursor: pointer; transition: transform .15s, background .15s; }
+  .play:hover { background: var(--teal-ink); transform: scale(1.04); }
+  .source { margin-top: 8px; }
+</style>

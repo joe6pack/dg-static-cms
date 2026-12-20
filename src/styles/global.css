@@ -1,0 +1,111 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/zilla-slab/500.css';
+@import '@fontsource/zilla-slab/700.css';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  --teal: #1ebda5;          /* original D+G teal, for fills and accents */
+  --teal-ink: #0b7a69;      /* teal dark enough for text on light backgrounds */
+  --teal-wash: #e3f5f1;
+  --ink: #1d2830;           /* from the original slate #283740 */
+  --ink-2: #3d4a52;
+  --muted: #66737b;
+  --paper: #faf8f4;
+  --card: #ffffff;
+  --line: #e6e1d8;
+  --line-2: #d6d0c4;
+  --social: #c9822e;
+  --evening: #5b6cc9;
+
+  --font-display: 'Zilla Slab', Georgia, serif;
+  --font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+
+  --radius: 10px;
+  --wrap: 1200px;
+  --shadow: 0 1px 2px rgba(29, 40, 48, .06), 0 4px 16px rgba(29, 40, 48, .06);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.6 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+[hidden] { display: none !important; }
+a { color: var(--teal-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; margin: 0 0 .5em; letter-spacing: -.01em; }
+h1 { font-size: clamp(2.2rem, 4.5vw, 3.6rem); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+h3 { font-size: 1.3rem; }
+p { margin: 0 0 1em; }
+
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+.narrow { max-width: 760px; }
+.section { padding-top: 64px; padding-bottom: 64px; }
+.section + .section { padding-top: 0; }
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.meta { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); }
+.lede { font-size: 1.2rem; color: var(--ink-2); max-width: 46em; }
+.muted { color: var(--muted); }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.section-head h2 { margin: 0; }
+.section-head a { font-weight: 600; text-decoration: none; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--line-2); background: var(--card);
+  color: var(--ink-2); font-size: .85rem; text-decoration: none; white-space: nowrap;
+}
+a.pill:hover { border-color: var(--teal); color: var(--ink); background: var(--teal-wash); }
+.pill .count { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.badge {
+  display: inline-block; font-family: var(--font-mono); font-size: .68rem; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px;
+  background: var(--teal-wash); color: var(--teal-ink);
+}
+.badge.evening { background: #e9ecfa; color: #3b4aa3; }
+.badge.social { background: #f8ecdc; color: #8a5414; }
+.badge.video { background: var(--ink); color: #fff; }
+
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 20px; border-radius: 8px; border: 0; cursor: pointer;
+  background: var(--ink); color: #fff; font: 600 1rem var(--font-body); text-decoration: none;
+}
+.button:hover { background: var(--teal-ink); color: #fff; }
+.button.secondary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.button.secondary:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+
+.grid { display: grid; gap: 24px; }
+.grid.cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.prose { font-size: 1.05rem; color: var(--ink-2); }
+.prose a { color: var(--teal-ink); }
+.prose ul, .prose ol { padding-left: 1.3em; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.placeholder-note {
+  border: 1px dashed var(--teal); background: var(--teal-wash); border-radius: var(--radius);
+  padding: 4px 10px; font-family: var(--font-mono); font-size: .72rem; color: var(--teal-ink);
+  display: inline-block; margin-bottom: 12px;
+}

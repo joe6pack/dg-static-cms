@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import { loadArchive, topics, type Topic } from '../../lib/archive';
+
+export function getStaticPaths() {
+  return topics.map((topic) => ({ params: { slug: topic.slug }, props: { topic } }));
+}
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const { events } = await loadArchive();
+const list = events.filter((e) => e.topics.some((t) => t.slug === topic.slug));
+const videos = list.filter((e) => e.video);
+const rest = list.filter((e) => !e.video);
+const neighbours = new Map<string, number>();
+for (const e of list) for (const t of e.topics) if (t.slug !== topic.slug) neighbours.set(t.slug, (neighbours.get(t.slug) ?? 0) + 1);
+const near = [...neighbours].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([slug]) => topics.find((t) => t.slug === slug)!);
+---
+<Base title={topic.name} description={`${topic.description} ${list.length} Designers + Geeks events.`} active="topics" indexed>
+  <section class="wrap page-head">
+    <nav class="meta crumbs" data-pagefind-ignore><a href="/topics">Topics</a></nav>
+    <p class="eyebrow">Topic</p>
+    <h1 data-pagefind-meta="title">{topic.name}</h1>
+    <p class="lede">{topic.description}</p>
+    <p class="meta">{list.length} events · {videos.length} with video · <a href={`/events?topic=${topic.slug}`}>Filter in the archive</a></p>
+    {near.length > 0 && <p class="pills related" data-pagefind-ignore><span class="meta">Often paired with</span>{near.map((t) => <a class="pill" href={`/topics/${t.slug}`}>{t.name}</a>)}</p>}
+  </section>
+  {videos.length > 0 && (
+    <section class="wrap section" data-pagefind-ignore>
+      <h2>Watch</h2>
+      <div class="grid cards">{videos.map((e) => <EventCard event={e} />)}</div>
+    </section>
+  )}
+  {rest.length > 0 && (
+    <section class="wrap section" data-pagefind-ignore>
+      <h2>{videos.length ? 'More events' : 'Events'}</h2>
+      <div class="grid cards">{rest.map((e) => <EventCard event={e} />)}</div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .page-head { padding-top: 24px; padding-bottom: 8px; }
+  .crumbs { margin-bottom: 24px; }
+  .crumbs a { color: var(--muted); }
+  .related { align-items: center; margin-top: 16px; }
+  .related .meta { margin-right: 4px; }
+</style>

@@ -1,0 +1,279 @@
+---
+import Base from '../layouts/Base.astro';
+import EventCard from '../components/EventCard.astro';
+import { loadArchive, topics, formatDate, FORMAT_LABELS, type ArchiveEvent, type Format } from '../lib/archive';
+
+const { events } = await loadArchive();
+const asc = [...events].sort((a, b) => a.date.getTime() - b.date.getTime());
+
+// x axis: whole calendar years, first to last
+const firstYear = asc[0].year, lastYear = asc[asc.length - 1].year;
+const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+const t0 = Date.UTC(firstYear, 0, 1), t1 = Date.UTC(lastYear + 1, 0, 1);
+const pct = (d: Date) => ((d.getTime() - t0) / (t1 - t0)) * 100;
+
+// one lane per city; the few events elsewhere share a lane
+const LANES = ['San Francisco', 'New York', 'Boston', 'Chicago'];
+const laneOf = (e: ArchiveEvent) => (e.chapter && LANES.includes(e.chapter) ? e.chapter : 'Elsewhere');
+const laneNames = [...LANES, 'Elsewhere'].filter((l) => asc.some((e) => laneOf(e) === l));
+
+// Stack dots that would overlap into rows, so every event stays visible.
+const MIN_GAP = 0.9; // percent of width between dots in a row
+const lanes = laneNames.map((name) => {
+  const rowsEnd: number[] = [];
+  const dots = asc.filter((e) => laneOf(e) === name).map((e) => {
+    const x = pct(e.date);
+    let row = rowsEnd.findIndex((end) => x - end >= MIN_GAP);
+    if (row === -1) { row = rowsEnd.length; rowsEnd.push(x); } else rowsEnd[row] = x;
+    return { e, x, row };
+  });
+  return { name, dots, rows: Math.max(rowsEnd.length, 1) };
+});
+
+const perYear = years.map((y) => {
+  const list = asc.filter((e) => e.year === y);
+  const topicCount = new Map<string, number>();
+  for (const e of list) for (const t of e.topics) if (t.slug !== 'community') topicCount.set(t.name, (topicCount.get(t.name) ?? 0) + 1);
+  const cities = [...new Set(list.map((e) => e.chapter).filter(Boolean))];
+  const series = [...new Set(list.map((e) => e.series?.name).filter(Boolean))];
+  const highlights = list.filter((e) => e.video && e.thumbnail).slice(-3).reverse();
+  return {
+    year: y, count: list.length,
+    videos: list.filter((e) => e.video).length,
+    cities, series,
+    topTopics: [...topicCount].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([n]) => n),
+    highlights,
+  };
+});
+const maxYear = Math.max(...perYear.map((y) => y.count));
+
+// Milestones, computed from the data
+const firstIn = (city: string) => asc.find((e) => e.chapter === city);
+const firstOf = (pred: (e: ArchiveEvent) => boolean) => asc.find(pred);
+const busiest = perYear.reduce((a, b) => (b.count > a.count ? b : a));
+const milestones = [
+  { e: asc[0], label: 'The first event in the archive' },
+  { e: firstOf((e) => !!e.video), label: 'The first recorded talk' },
+  { e: firstIn('New York'), label: 'Designers + Geeks comes to New York' },
+  { e: firstOf((e) => e.format === 'social'), label: 'The first social mixer' },
+  { e: firstIn('Boston'), label: 'First event in Boston' },
+  { e: asc[99], label: 'The 100th event' },
+  { e: firstOf((e) => e.series?.name === 'High x Design'), label: 'High x Design begins, an annual look at cannabis and design' },
+  { e: firstIn('Chicago'), label: 'Chicago joins' },
+  { e: asc[199], label: 'The 200th event' },
+  { e: asc[asc.length - 1], label: 'The last event in the archive' },
+].filter((m) => m.e).sort((a, b) => a.e!.date.getTime() - b.e!.date.getTime()) as { e: ArchiveEvent; label: string }[];
+const milestoneIds = new Set(milestones.map((m) => m.e.id));
+
+const formatCounts = (f: Format) => asc.filter((e) => e.format === f).length;
+const usedTopics = topics.filter((t) => asc.some((e) => e.topics.some((x) => x.slug === t.slug)));
+---
+<Base title="Timeline" description={`Designers + Geeks from ${firstYear} to ${lastYear}: every event across San Francisco, New York, Boston and Chicago on one interactive timeline.`} active="timeline">
+  <section class="wrap page-head">
+    <p class="eyebrow">{firstYear}–{lastYear}</p>
+    <h1>Timeline</h1>
+    <p class="lede">Every event, city by city. Hover or tap a dot for details; choose a topic to see where it shows up over the years.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="controls">
+      <div class="legend" role="group" aria-label="Show formats">
+        {(['talk', 'evening', 'social'] as Format[]).map((f) => (
+          <label class={`key ${f}`}>
+            <input type="checkbox" value={f} checked />
+            <span class="swatch" aria-hidden="true"></span>
+            {FORMAT_LABELS[f]}s <span class="count">{formatCounts(f)}</span>
+          </label>
+        ))}
+      </div>
+      <label class="sel">
+        <span>Highlight a topic</span>
+        <select id="topic">
+          <option value="">None</option>
+          {usedTopics.map((t) => <option value={t.slug}>{t.name}</option>)}
+        </select>
+      </label>
+    </div>
+
+    <div class="viz-scroll">
+      <div class="viz" id="viz">
+        <div class="axis" aria-hidden="true">
+          <div class="lane-label"></div>
+          <div class="years" style={`--n:${years.length}`}>
+            {perYear.map((y) => (
+              <div class="year">
+                <strong>{y.year}</strong>
+                <span class="bar"><span style={`width:${(y.count / maxYear) * 100}%`}></span></span>
+                <span class="n">{y.count} events</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        {lanes.map((lane) => (
+          <div class="lane">
+            <div class="lane-label"><strong>{lane.name}</strong><span>{lane.dots.length}</span></div>
+            <div class="track" style={`--rows:${lane.rows}`}>
+              {years.slice(1).map((_, i) => <span class="grid-line" style={`left:${((i + 1) / years.length) * 100}%`}></span>)}
+              {lane.dots.map(({ e, x, row }) => (
+                <a
+                  class={`dot ${e.format}${milestoneIds.has(e.id) ? ' milestone' : ''}`}
+                  href={e.url}
+                  style={`left:${x}%;--row:${row}`}
+                  data-format={e.format}
+                  data-topics={e.topics.map((t) => t.slug).join(' ')}
+                  data-title={e.title}
+                  data-when={`${formatDate(e.date, 'short')} · ${e.chapter ?? e.city ?? ''}`}
+                  data-who={e.speakers.slice(0, 3).map((s) => s.name).join(', ')}
+                  data-kind={e.video ? `${FORMAT_LABELS[e.format]} · video` : FORMAT_LABELS[e.format]}
+                  aria-label={`${e.title}, ${formatDate(e.date)}, ${e.chapter ?? ''}`}
+                ></a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="tip" id="tip" role="tooltip" hidden></div>
+    </div>
+    <p class="meta note">Each dot is one event. Events close together in time stack vertically, such as an evening and the talks recorded at it. Outlined dots are milestones, listed below.</p>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Milestones</h2></div>
+    <ol class="milestones">
+      {milestones.map((m) => (
+        <li>
+          <span class="meta">{formatDate(m.e.date, 'month')}{m.e.chapter && ` · ${m.e.chapter}`}</span>
+          <strong>{m.label}</strong>
+          <a href={m.e.url}>{m.e.title}</a>
+        </li>
+      ))}
+      <li>
+        <span class="meta">{busiest.year}</span>
+        <strong>The busiest year: {busiest.count} events</strong>
+        <a href={`/events?year=${busiest.year}`}>See {busiest.year}</a>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head"><h2>Year by year</h2></div>
+    {perYear.map((y) => (
+      <article class="yr" id={`y${y.year}`}>
+        <div class="yr-head">
+          <h3>{y.year}</h3>
+          <p class="meta">{y.count} events · {y.videos} videos{y.cities.length > 0 && ` · ${y.cities.join(', ')}`}</p>
+          {y.topTopics.length > 0 && <p class="small">Most-explored: {y.topTopics.join(', ')}</p>}
+          {y.series.length > 0 && <p class="small">Series: {y.series.join(', ')}</p>}
+          <p><a href={`/events?year=${y.year}`}>All {y.count} events from {y.year} →</a></p>
+        </div>
+        <div class="grid yr-cards">{y.highlights.map((e) => <EventCard event={e} showExcerpt={false} />)}</div>
+      </article>
+    ))}
+  </section>
+</Base>
+
+<script>
+  const viz = document.getElementById('viz')!;
+  const tip = document.getElementById('tip')!;
+  const dots = [...viz.querySelectorAll<HTMLAnchorElement>('.dot')];
+  const topic = document.getElementById('topic') as HTMLSelectElement;
+  const toggles = [...document.querySelectorAll<HTMLInputElement>('.legend input')];
+
+  function update() {
+    const shown = new Set(toggles.filter((t) => t.checked).map((t) => t.value));
+    const t = topic.value;
+    for (const d of dots) {
+      d.hidden = !shown.has(d.dataset.format!);
+      d.classList.toggle('dim', !!t && !d.dataset.topics!.split(' ').includes(t));
+    }
+    viz.classList.toggle('highlighting', !!t);
+  }
+  topic.addEventListener('change', update);
+  for (const t of toggles) t.addEventListener('change', update);
+
+  function show(d: HTMLElement) {
+    tip.innerHTML = '';
+    const add = (cls: string, text?: string) => { if (!text) return; const p = document.createElement('p'); p.className = cls; p.textContent = text; tip.append(p); };
+    add('t-kind', d.dataset.kind);
+    add('t-title', d.dataset.title);
+    add('t-who', d.dataset.who);
+    add('t-when', d.dataset.when);
+    tip.hidden = false;
+    const box = d.getBoundingClientRect(), host = tip.parentElement!.getBoundingClientRect();
+    const left = Math.min(Math.max(box.left - host.left + box.width / 2 - 140, 8), host.width - 288);
+    tip.style.left = `${left + tip.parentElement!.scrollLeft}px`;
+    const above = box.top - host.top - tip.offsetHeight - 10;
+    tip.style.top = `${above >= 0 ? above : box.bottom - host.top + 10}px`;
+  }
+  for (const d of dots) {
+    d.addEventListener('mouseenter', () => show(d));
+    d.addEventListener('focus', () => show(d));
+    d.addEventListener('mouseleave', () => (tip.hidden = true));
+    d.addEventListener('blur', () => (tip.hidden = true));
+  }
+  update();
+</script>
+
+<style>
+  .viz-root, .page-head, .controls, .viz-scroll {
+    --series-talk: #00a088;    /* validated: chroma, CVD and contrast checks pass on white */
+    --series-evening: #5b6cc9;
+    --series-social: #d2791f;
+  }
+  .page-head { padding-top: 48px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; margin-bottom: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; }
+  .key { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--card); cursor: pointer; font-size: .92rem; font-weight: 500; }
+  .key input { position: absolute; opacity: 0; }
+  .key:has(input:not(:checked)) { opacity: .45; }
+  .key:has(input:focus-visible) { outline: 3px solid var(--teal); }
+  .swatch { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+  .key.talk { --c: var(--series-talk); } .key.evening { --c: var(--series-evening); } .key.social { --c: var(--series-social); }
+  .count { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); }
+  .sel { display: inline-grid; gap: 4px; font: .75rem var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .sel select { font: 400 .95rem var(--font-body); color: var(--ink); text-transform: none; letter-spacing: 0; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; min-width: 240px; }
+
+  .viz-scroll { position: relative; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .viz { min-width: 980px; padding: 16px 20px 12px 0; }
+  .axis, .lane { display: grid; grid-template-columns: 150px 1fr; }
+  .years { display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); }
+  .year { padding: 0 8px 12px; border-left: 1px solid var(--line); display: grid; gap: 4px; }
+  .year strong { font-family: var(--font-display); font-size: 1.2rem; }
+  .bar { height: 4px; background: var(--paper); border-radius: 2px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--line-2); border-radius: 2px; }
+  .year .n { font: .72rem var(--font-mono); color: var(--muted); }
+  .lane { border-top: 1px solid var(--line); }
+  .lane-label { padding: 10px 12px 10px 20px; display: flex; flex-direction: column; justify-content: center; }
+  .lane-label strong { font-size: .92rem; }
+  .lane-label span { font: .72rem var(--font-mono); color: var(--muted); }
+  .track { position: relative; height: calc(var(--rows) * 13px + 20px); min-height: 44px; }
+  .grid-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .dot {
+    position: absolute; top: calc(10px + var(--row) * 13px); width: 11px; height: 11px; margin-left: -5.5px;
+    border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--card); transition: transform .12s, opacity .12s;
+  }
+  .dot::before { content: ''; position: absolute; inset: -5px; } /* bigger hit target */
+  .dot.talk { --c: var(--series-talk); } .dot.evening { --c: var(--series-evening); } .dot.social { --c: var(--series-social); }
+  .dot.milestone { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink); }
+  .dot:hover, .dot:focus-visible { transform: scale(1.5); z-index: 2; outline: none; }
+  .dot[hidden] { display: none; }
+  .highlighting .dot.dim { opacity: .12; }
+  .highlighting .dot:not(.dim) { transform: scale(1.25); }
+  .tip { position: absolute; z-index: 5; width: 280px; background: var(--ink); color: #fff; border-radius: 8px; padding: 10px 12px; pointer-events: none; box-shadow: var(--shadow); }
+  .tip :global(p) { margin: 0; }
+  .tip :global(.t-kind) { font: .68rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: #9fe5d8; }
+  .tip :global(.t-title) { font: 700 1.05rem/1.2 var(--font-display); margin: 2px 0 4px; }
+  .tip :global(.t-who), .tip :global(.t-when) { font-size: .82rem; color: #c9d2d6; }
+  .note { margin-top: 10px; }
+
+  .milestones { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--teal); }
+  .milestones li { position: relative; padding: 0 0 22px 24px; display: grid; gap: 2px; }
+  .milestones li::before { content: ''; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  .milestones strong { font-family: var(--font-display); font-size: 1.15rem; }
+
+  .yr { display: grid; grid-template-columns: 260px 1fr; gap: 32px; padding: 28px 0; border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+  .yr-head h3 { font-size: 2rem; margin-bottom: 4px; }
+  .yr-head .small { font-size: .92rem; color: var(--ink-2); margin-bottom: 6px; }
+  .yr-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .yr { grid-template-columns: 1fr; gap: 16px; } .yr-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+</style>
