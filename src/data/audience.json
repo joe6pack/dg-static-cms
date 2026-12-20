@@ -1,8 +1,6 @@
 {
-  "_source": "Aggregates from Eventbrite ticket records, Feb 2015 to Feb 2020 (138 events). Counted by distinct buyer/attendee email; no personal data is stored here.",
-  "people": 12110,
-  "returningShare": 0.27,
-  "tenPlus": 79,
-  "fromYear": 2015,
-  "toYear": 2020
+  "_source": "Tickets from Eventbrite records, Feb 2015 to Feb 2020 (138 events). Aggregate only; no personal data.",
+  "attendees": 22903,
+  "attendeesLabel": "Attendees 2015–2019",
+  "cities": 5
 }

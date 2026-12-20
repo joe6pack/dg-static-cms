@@ -39,10 +39,10 @@ const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).s
     <div class="wrap">
       <dl class="stats">
         <div><dt>Events</dt><dd>{s.events}</dd></div>
-        <div><dt>Recorded talks</dt><dd>{s.talks}</dd></div>
+        <div><dt>Recordings</dt><dd>{s.talks}</dd></div>
         <div><dt>Speakers</dt><dd>{s.speakers}</dd></div>
-        <div><dt>Cities</dt><dd>{s.chapters}</dd></div>
-        <div><dt>Years</dt><dd>{s.lastYear - s.firstYear + 1}</dd></div>
+        <div><dt>{audience.attendeesLabel}</dt><dd>{audience.attendees.toLocaleString('en-US')}</dd></div>
+        <div><dt>Cities</dt><dd>{audience.cities}</dd></div>
       </dl>
     </div>
   </section>
@@ -60,14 +60,6 @@ const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).s
     </div>
   </section>
 
-  <section class="wrap" aria-labelledby="audience-h"><div class="audience">
-    <h2 id="audience-h" class="eyebrow">The people in the room</h2>
-    <ul>
-      <li><strong>{audience.people.toLocaleString('en-US')}</strong><span>different people bought a ticket</span></li>
-      <li><strong>{Math.round(audience.returningShare * 100)}%</strong><span>of them came back for another event</span></li>
-      <li><strong>{audience.tenPlus}</strong><span>came to ten or more</span></li>
-    </ul>
-  </div></section>
 
   <section class="wrap section">
     <div class="section-head"><h2>Start watching</h2><a href="/events?format=video">All {s.talks} recorded talks →</a></div>
@@ -125,7 +117,7 @@ const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).s
   .faces img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; filter: grayscale(1) contrast(1.05); opacity: .9; transition: filter .3s; }
   .faces img:hover { filter: none; }
   .stats { display: grid; grid-template-columns: repeat(5, 1fr); margin: 56px 0 0; border-top: 1px solid rgba(255, 255, 255, .15); }
-  .stats div { padding: 20px 0 28px; }
+  .stats div { padding: 20px 16px 28px 0; }
   .stats dt { font: .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: #9fb0b8; }
   .stats dd { margin: 4px 0 0; font: 700 2.4rem var(--font-display); color: var(--teal); }
   @media (max-width: 900px) {
@@ -133,6 +125,7 @@ const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).s
     .faces { display: none; }
     .stats { grid-template-columns: repeat(3, 1fr); }
   }
+  @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } .stats dd { font-size: 2rem; } }
   .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; padding-top: 72px; }
   @media (max-width: 800px) { .about { grid-template-columns: 1fr; gap: 8px; } }
   .topic-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
@@ -149,10 +142,4 @@ const faces = speakers.filter((p) => p.image && p.events.some((e) => e.video)).s
   .featured { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 900px) { .featured { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); } }
   .series-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .audience { margin-top: 56px; padding: 32px; background: var(--teal-wash); border-radius: 16px; }
-  .audience h2 { margin: 0 0 16px; font-size: .78rem; }
-  .audience ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
-  .audience strong { display: block; font: 700 clamp(2.2rem, 4vw, 3.2rem)/1 var(--font-display); color: var(--ink); }
-  .audience span { display: block; margin-top: 8px; color: var(--ink-2); }
-  @media (max-width: 700px) { .audience ul { grid-template-columns: 1fr; gap: 20px; } }
 </style>
