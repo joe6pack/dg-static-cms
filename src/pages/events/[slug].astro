@@ -15,8 +15,9 @@ interface Props { event: ArchiveEvent }
 const { event: e } = Astro.props;
 const { events } = await loadArchive();
 const { Content } = await render(e.entry);
-const transcript = e.hasTranscript ? await getEntry('transcripts', e.id) : undefined;
+const transcript = e.transcript ? await getEntry(e.transcript, e.id) : undefined;
 const Transcript = transcript ? (await render(transcript)).Content : undefined;
+const machineMade = transcript?.collection === 'generatedTranscripts';
 const related = relatedEvents(e, events);
 const siblings = e.evening ? e.evening.talks.filter((t) => t !== e) : [];
 const seriesEvents = e.series ? events.filter((o) => o.series?.slug === e.series!.slug && o !== e && !siblings.includes(o) && o !== e.evening) : [];
@@ -61,6 +62,7 @@ const time = e.date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-di
         {Transcript && (
           <details class="transcript">
             <summary><span>Read the transcript</span></summary>
+            {machineMade && <p class="meta transcript-note" data-pagefind-ignore>Made from the recording with speech-to-text, so names and terms may be off.</p>}
             <div class="prose"><Transcript /></div>
           </details>
         )}
@@ -142,6 +144,7 @@ const time = e.date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-di
   .callout p:last-child { margin: 0; }
   .transcript { margin-top: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
   .transcript summary { cursor: pointer; padding: 16px 20px; font-weight: 600; }
+  .transcript-note { padding: 0 20px; margin: 0 0 12px; }
   .transcript .prose { padding: 0 20px 20px; max-height: 70vh; overflow: auto; }
   .side section { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
   .side h2 { margin-bottom: 12px; }

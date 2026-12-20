@@ -7,6 +7,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import topicList from '../data/topics.json';
 import eventTags from '../data/event-tags.json';
 
+export type TranscriptCollection = 'transcripts' | 'generatedTranscripts';
 export type Format = 'talk' | 'evening' | 'social';
 
 export interface Topic { slug: string; name: string; description: string }
@@ -25,6 +26,7 @@ export interface ArchiveEvent {
   image?: string;
   thumbnail?: string;
   hasTranscript: boolean;
+  transcript?: TranscriptCollection;
   topics: Topic[];
   series?: { name: string; slug: string };
   format: Format;
@@ -99,10 +101,17 @@ export function loadArchive() {
 }
 
 async function build() {
-  const [eventEntries, speakerEntries] = await Promise.all([
+  const [eventEntries, speakerEntries, exportedTranscripts, generatedTranscripts] = await Promise.all([
     getCollection('events'),
     getCollection('speakers'),
+    getCollection('transcripts'),
+    getCollection('generatedTranscripts'),
   ]);
+  // An event has a transcript when a transcript file exists for it, in either folder.
+  // An exported transcript wins over a generated one.
+  const transcriptSource = new Map<string, TranscriptCollection>();
+  for (const t of generatedTranscripts) transcriptSource.set(t.id, 'generatedTranscripts');
+  for (const t of exportedTranscripts) transcriptSource.set(t.id, 'transcripts');
 
   const speakers = new Map<string, Speaker>();
   for (const entry of speakerEntries) {
@@ -137,7 +146,8 @@ async function build() {
       video: d.videoProvider && d.videoId ? { provider: d.videoProvider, id: d.videoId } : undefined,
       image: d.image,
       thumbnail: d.thumbnail,
-      hasTranscript: d.hasTranscript,
+      hasTranscript: transcriptSource.has(entry.id),
+      transcript: transcriptSource.get(entry.id),
       topics: evTopics,
       series: tag.series ? { name: tag.series, slug: slugify(tag.series) } : undefined,
       format: 'talk' as Format,

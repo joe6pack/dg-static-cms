@@ -19,7 +19,7 @@ const events = defineCollection({
     videoId: z.string().optional(),
     image: z.string().optional(),
     thumbnail: z.string().optional(),
-    hasTranscript: z.boolean().default(false),
+    hasTranscript: z.boolean().optional(), // ignored: derived from transcript files
     legacyId: z.number().optional(),
   }),
 });
@@ -49,9 +49,20 @@ const organizers = defineCollection({
   }),
 });
 
+// Transcripts written by the Django `export_archive` command (rewritten on every export).
 const transcripts = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/transcripts', generateId: keepName }),
   schema: z.object({ event: z.string() }),
 });
 
-export const collections = { events, speakers, organizers, transcripts };
+// Transcripts made from the recordings (speech-to-text, then cleaned up). The exporter never
+// touches this folder, so they survive a re-export. An exported transcript wins if both exist.
+const generatedTranscripts = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/transcripts-generated', generateId: keepName }),
+  schema: z.object({
+    event: z.string(),
+    source: z.string().optional(), // how it was made, e.g. "whisper"
+  }),
+});
+
+export const collections = { events, speakers, organizers, transcripts, generatedTranscripts };

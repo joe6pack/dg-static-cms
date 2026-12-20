@@ -26,7 +26,8 @@ npm run preview    # serve the built site, with search
 | Events (one file each) | `src/content/events/*.md` |
 | Speakers | `src/content/speakers/*.md` |
 | Organizers (About page) | `src/content/organizers/*.md` |
-| Talk transcripts | `src/content/transcripts/*.md` |
+| Talk transcripts (from the old site) | `src/content/transcripts/*.md` |
+| Talk transcripts (made from the recordings) | `src/content/transcripts-generated/*.md` |
 | **Topic list** (names, descriptions) | `src/data/topics.json` |
 | **Topics and series for each event** | `src/data/event-tags.json` |
 | Featured talks on the home page | `src/data/featured.json` |
@@ -38,6 +39,20 @@ npm run preview    # serve the built site, with search
 Each event file has front matter (title, date, city, speakers, video) followed
 by its description in Markdown. Edit them in any text editor or directly on
 GitHub; Netlify rebuilds the site on every push.
+
+### Transcripts
+
+A talk shows a "Read the transcript" section when a file named after the event
+exists in either transcript folder (the `hasTranscript` field in event files is
+ignored). `transcripts/` holds the transcripts typed up on the old site;
+`transcripts-generated/` holds transcripts made from the recordings with Whisper
+speech-to-text, which are labelled as such on the page. Fix mistakes in them by
+editing the file. If a talk has both, the old-site one is shown.
+
+To transcribe more talks, put their audio or video files in a folder, each named
+after its event (e.g. `hacking-design.mp4`), and run
+`scripts/transcripts/transcribe.sh <folder>` on an Apple Silicon Mac (needs
+`ffmpeg` and `mlx-whisper`). Existing transcripts are never overwritten.
 
 ### Tags
 
@@ -62,8 +77,8 @@ speakers) is an evening, and those talks link to it.
 
 The content was exported from the original Django site's database (last
 backup July 2019) with the `export_archive` command in the private `dg`
-repository. Tags live here, not in that export, so re-running it never
-overwrites tag edits.
+repository. Tags and generated transcripts live outside the folders that export
+rewrites, so re-running it never overwrites them.
 
 ## Deploying on Netlify
 
