@@ -17,24 +17,39 @@ const byChapter = CHAPTERS.map((c) => {
   return { c, n: list.length, from: Math.min(...ys), to: Math.max(...ys) };
 }).filter(Boolean) as { c: string; n: number; from: number; to: number }[];
 ---
-<Base title="About" description="The story of Designers + Geeks, a talk series for designers, engineers and the curious, 2011–2019." active="about">
+<Base title="About" description="The story of Designers + Geeks, a talk series on art, design and technology, 2011–2020." active="about">
   <section class="wrap narrow section">
     <p class="eyebrow">About the series</p>
     <h1>Designers + Geeks</h1>
-    <p class="lede">A monthly gathering for people who design things and people who build them, held from 2011 to 2019.</p>
+    <p class="lede">A speaker series about art, design and technology, and the community that grew up around it. 2011 to 2020.</p>
   </section>
 
   <section class="wrap narrow">
-    <span class="placeholder-note">Placeholder: this history is for you to write. Prompts below.</span>
+    <span class="placeholder-note">Draft copy: for Joe to review</span>
     <div class="prose">
       <h2>How it started</h2>
-      <p><em>Where and why did it begin? Who was in the room at the first event, and what was missing from the design and tech scene that made it worth starting?</em></p>
+      <p>In 2011, meetups were everywhere in San Francisco. Many were free, loosely organized mixers, and a lot of the people who signed up never came. Joe Robinson, a product manager who had spent years helping to run Silicon Valley New Tech, a large startup demo night, wanted to try something more produced.</p>
+      <p>Only two people came to the first mixer Joe organized, at a bar called John Colins. One of them was Mathias Biilmann, who went on to co-found Netlify, the company that hosts this archive.</p>
+      <p>The speaker series opened that July with Bryan Zmijewski, the founder of ZURB. It rested on two bets. The first was that a talk should be entertainment as much as education: if people were giving up a Thursday night, it had to be worth it. The second was that people value what they pay for, so there was a modest ticket price, and beer and wine came with it. In the early days Joe bought the kegs. By November, more than a hundred people were signing up for a single talk.</p>
+
       <h2>What an evening was like</h2>
-      <p><em>The format: a few speakers, a theme, drinks and conversation. What made a good Designers + Geeks night? A favorite moment or two.</em></p>
+      <p>Doors opened, drinks were poured, and for the first 45 minutes nobody was on stage. People talked. Then came the talk, and then more talking. Some came mainly for the conversation, and a number of freelance designers found most of their work there.</p>
+      <p>From 2012 the San Francisco home of the series was Yelp, which hosted it for eight years. The connection came through Michael Ernst, Yelp's first designer, who also drew the horn-rimmed glasses at the top of this page. Without Yelp, there would probably have been no Designers + Geeks.</p>
+      <p>The talks were chosen to stretch people's horizons. <a href="/events/working-hard-or-artily-twerking-kongsciousness">Jeff Lieberman</a> explored the limits of human perception. <a href="/events/situational-design-and-the-art-of-nonchalance">Jeff Hull</a> described turning San Francisco into a playable mystery with the Jejune Institute. <a href="/events/the-best-interface-is-no-interface">Golden Krishna</a> argued against screens. <a href="/events/find-your-must">Elle Luna</a> asked the audience what they burned to do, before that question became a book.</p>
+      <p>Some evenings now read like early sightings. <a href="/series/hardware-by-design">Hardware By Design</a> followed connected devices in 2013. <a href="/series/high-x-design">High x Design</a> returned each April from 2016 to watch cannabis become a legal industry, and to ask what good design for it might look like. In October 2019, a night on conversational interfaces explored how people talk to computers, three years before ChatGPT. Nobody involved predicted what came next.</p>
+
       <h2>Growing to new cities</h2>
-      <p><em>How New York, Boston and Chicago came about, and who led them.</em></p>
+      <p>New York came next, in 2013, while Joe was traveling there for work. Emily Carter and Dan Ucko were its original organizers, and it ran until 2018, often at Spotify. Los Angeles had a single evening in 2013; it is a hard city to cross on a weeknight. Boston followed in 2014.</p>
+      <p>Emily, who could walk into a room of strangers and leave with a room of friends, was Joe's second-in-command for many years. After moving to Chicago, she took Designers + Geeks there too, in 2018.</p>
+      <p>There was also a conference. Manifesto, created with Sophie-Charlotte Moatti, was held three times in San Francisco in 2015 and 2016.</p>
+
       <h2>Why it ended, and why this archive</h2>
-      <p><em>What changed, and why these talks are worth keeping: the case for more design thinking in the world.</em></p>
+      <p>The last evening in person was February 20, 2020, at Yelp. The next month's event was canceled as the pandemic closed the city. One online session followed that August, with Aarron Walter on designing for emotion. By the time rooms could fill again, Joe had left San Francisco and co-founded <a href="https://www.hummingbird.co/">Hummingbird</a>, which brings the same belief in good design to fighting financial crime.</p>
+      <p>The series never had a last night, so there was never a chance to say goodbye. These talks come from a period when San Francisco's technology scene was scrappy, artistic and ambitious all at once. They are kept here for anyone who was in the room, and for anyone who wishes they had been.</p>
+      <blockquote>
+        <p>Organizing Designers + Geeks was one of the best experiences of my life, and I'm honored to have had the chance. I'm glad it resonated for so many people, and a great community formed around the events. People were always kind, engaged, and enthusiastic. Thank you for being part of such an awesome community.</p>
+        <cite>Joe Robinson, organizer</cite>
+      </blockquote>
     </div>
   </section>
 
@@ -65,7 +80,7 @@ const byChapter = CHAPTERS.map((c) => {
 
   <section class="wrap narrow section">
     <h2>Thank you</h2>
-    <p>To every speaker who shared their work, every host who opened their doors, and everyone who showed up on a weeknight to listen and talk. See the <a href="/code-of-conduct">code of conduct</a> that guided every event.</p>
+    <p>To every speaker who shared their work, to Yelp and every other host who opened their doors, to the organizers in each city, to Michael Ernst for the logo, and to everyone who showed up on a weeknight to listen and talk. See the <a href="/code-of-conduct">code of conduct</a> that guided every event.</p>
     <p class="muted">Are you a speaker who'd like something on your page changed or removed? Email <a href="mailto:info@designersandgeeks.com">info@designersandgeeks.com</a>.</p>
   </section>
 </Base>
@@ -75,6 +90,9 @@ const byChapter = CHAPTERS.map((c) => {
   .by-city { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .by-city div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 2px; }
   .by-city .n { font: 700 2.2rem var(--font-display); color: var(--teal-ink); line-height: 1.1; }
+  blockquote { margin: 32px 0 0; padding: 4px 0 4px 24px; border-left: 4px solid var(--teal); }
+  blockquote p { font: 500 1.25rem/1.5 var(--font-display); color: var(--ink); }
+  cite { font-style: normal; font-size: .95rem; }
   .center { text-align: center; }
   .team { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
   .team li { display: flex; gap: 16px; align-items: flex-start; }

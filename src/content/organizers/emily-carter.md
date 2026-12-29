@@ -1,6 +1,6 @@
 ---
 name: "Emily Carter"
-role: "Organizer, Chicago"
+role: "Organizer, New York & Chicago"
 image: "/images/speakers/organizer-emily-carter.jpg"
 twitter: "emilydcarter"
 ---
