@@ -13,8 +13,8 @@ interface Props {
 }
 const { title, description, image, active, hideNewsletter = false, indexed = false } = Astro.props;
 const siteName = 'Designers + Geeks';
-const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · An archive of talks on design & technology, 2012–2019`;
-const desc = description ?? 'The complete archive of Designers + Geeks, a talk series on design, technology and creativity held in San Francisco, New York, Boston and Chicago from 2012 to 2019.';
+const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · An archive of talks on design & technology, 2011–2019`;
+const desc = description ?? 'The complete archive of Designers + Geeks, a talk series on design, technology and creativity held in San Francisco, New York, Boston and Chicago from 2011 to 2019.';
 const canonical = new URL(Astro.url.pathname.replace(/\.html$/, ''), Astro.site);
 const ogImage = new URL(image ?? '/brand/DG3_Both_1400x480.png', Astro.site);
 const nav = [
@@ -75,7 +75,7 @@ const nav = [
       <div class="wrap foot">
         <div>
           <img src="/brand/DG3_Glasses_White_130x56.png" alt="" width="64" height="28" />
-          <p>Designers + Geeks brought designers, engineers and the curious together for talks and conversation from 2012 to 2019. This archive keeps those talks available.</p>
+          <p>Designers + Geeks brought designers, engineers and the curious together for talks and conversation from 2011 to 2019. This archive keeps those talks available.</p>
         </div>
         <ul>
           <li><a href="/events">All talks & events</a></li>

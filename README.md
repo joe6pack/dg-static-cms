@@ -2,7 +2,7 @@
 
 The archive of **Designers + Geeks**, a talk series on design, technology and
 creativity held in San Francisco, New York, Boston and Chicago from 2011 to
-2019: 275 events, 130 recorded talks and 256 speakers.
+2019: 285 events, 130 recorded talks and 265 speakers.
 
 It is a static site built with [Astro](https://astro.build), searched with
 [Pagefind](https://pagefind.app), and hosted on Netlify. There is no server or
@@ -79,6 +79,10 @@ The content was exported from the original Django site's database (last
 backup July 2019) with the `export_archive` command in the private `dg`
 repository. Tags and generated transcripts live outside the folders that export
 rewrites, so re-running it never overwrites them.
+
+Ten talks from July 2011 to June 2012, and nine of their speakers, are not in that
+database. They were added by hand from the public Meetup listings, so check they are
+still in `src/content/events` and `src/content/speakers` after any re-export.
 
 ## Deploying on Netlify
 

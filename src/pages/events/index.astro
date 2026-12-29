@@ -10,7 +10,7 @@ const topicCounts = new Map(topics.map((t) => [t.slug, events.filter((e) => e.to
 const searchText = (e: (typeof events)[number]) =>
   [e.title, ...e.speakers.map((s) => `${s.name} ${s.company ?? ''}`), e.series?.name ?? '', e.venue ?? ''].join(' ').toLowerCase();
 ---
-<Base title="Talks & events" description="Every Designers + Geeks talk, evening and social from 2012 to 2019. Filter by topic, city, year or format." active="talks">
+<Base title="Talks & events" description="Every Designers + Geeks talk, evening and social from 2011 to 2019. Filter by topic, city, year or format." active="talks">
   <section class="wrap page-head">
     <p class="eyebrow">The archive</p>
     <h1>Talks & events</h1>

@@ -1609,5 +1609,63 @@
       "art-culture",
       "behavior-psychology"
     ]
+  },
+  "design-that-drives-action": {
+    "topics": [
+      "behavior-psychology",
+      "product-ux"
+    ]
+  },
+  "designing-businesses": {
+    "topics": [
+      "business-startups"
+    ]
+  },
+  "lean-ux": {
+    "topics": [
+      "process-research",
+      "product-ux"
+    ]
+  },
+  "eliminating-design-waste": {
+    "topics": [
+      "process-research",
+      "leadership-teams"
+    ]
+  },
+  "if-you-keep-pulling-to-refresh-youll-go-blind": {
+    "topics": [
+      "behavior-psychology",
+      "product-ux"
+    ]
+  },
+  "the-future-will-be-made-of-screens": {
+    "topics": [
+      "product-ux",
+      "future-tech"
+    ]
+  },
+  "from-paper-architect-to-product-designer": {
+    "topics": [
+      "careers-creativity",
+      "business-startups"
+    ]
+  },
+  "clarity-design-encounters-at-the-edge-of-the-world": {
+    "topics": [
+      "visual-design",
+      "art-culture"
+    ]
+  },
+  "product-design-and-design-communication": {
+    "topics": [
+      "product-ux",
+      "process-research"
+    ]
+  },
+  "solving-the-creativity-crisis": {
+    "topics": [
+      "careers-creativity"
+    ]
   }
 }
