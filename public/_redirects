@@ -1,7 +1,8 @@
 # Pages from the old Django site that no longer exist.
 /find-a-job                 /                      301
-/terms-of-use               /privacy               301
-/privacy-policy             /privacy               301
+/terms-of-use               /about                 301
+/privacy                    /about                 301
+/privacy-policy             /about                 301
 /subscribe/*                /#stay-in-touch        301
 /newsletters                /                      301
 /newsletters/*              /                      301
