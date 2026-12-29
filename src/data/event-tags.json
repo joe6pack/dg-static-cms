@@ -1667,5 +1667,68 @@
     "topics": [
       "careers-creativity"
     ]
+  },
+  "designing-autonomous-vehicles": {
+    "topics": [
+      "future-tech",
+      "hardware-iot"
+    ]
+  },
+  "indistractable": {
+    "topics": [
+      "behavior-psychology",
+      "careers-creativity"
+    ]
+  },
+  "chicago-social-mixer-190925": {
+    "topics": [
+      "community"
+    ]
+  },
+  "ux-research-design": {
+    "topics": [
+      "process-research",
+      "product-ux"
+    ]
+  },
+  "designing-conversational-ui": {
+    "topics": [
+      "ai-data",
+      "product-ux"
+    ]
+  },
+  "chicago-social-mixer-191106": {
+    "topics": [
+      "community"
+    ]
+  },
+  "designing-for-access": {
+    "topics": [
+      "ethics-inclusion"
+    ]
+  },
+  "community-talks-holiday-party": {
+    "topics": [
+      "careers-creativity",
+      "ethics-inclusion"
+    ]
+  },
+  "applying-ux-work": {
+    "topics": [
+      "product-ux",
+      "process-research"
+    ]
+  },
+  "spanning-the-senses-in-design": {
+    "topics": [
+      "future-tech",
+      "hardware-iot"
+    ]
+  },
+  "designing-for-emotion": {
+    "topics": [
+      "behavior-psychology",
+      "product-ux"
+    ]
   }
 }
